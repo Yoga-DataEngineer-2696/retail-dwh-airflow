@@ -1,6 +1,7 @@
 pandas
 requests
 SQLAlchemy
-psycopg2-binary
+PyMySQL
+cryptography
 python-dotenv
 pytest
