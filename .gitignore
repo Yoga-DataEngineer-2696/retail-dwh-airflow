@@ -1,0 +1,18 @@
+# secrets and environments
+.env
+.venv/
+
+# data and logs: keep the folders (.gitkeep), ignore the contents
+data/raw/*
+data/incoming/*
+data/staging/*
+logs/*
+!.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# airflow local state
+airflow/
