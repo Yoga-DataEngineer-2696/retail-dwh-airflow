@@ -20,7 +20,8 @@ from etl.validate import ValidationError, validate      # noqa: E402
 
 def edit(csv_path: Path, change):
     df = pd.read_csv(csv_path, dtype=str, keep_default_na=False, na_values=[""])
-    change(df)
+    result = change(df)                  # a change edits in place, or returns a new frame
+    df = df if result is None else result
     df.to_csv(csv_path, index=False)
 
 
@@ -41,7 +42,7 @@ def zero_quantity(df):
 
 
 def lose_a_row(df):
-    df.drop(index=0, inplace=True)
+    return df.drop(index=0)
 
 
 CASES = [
