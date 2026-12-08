@@ -10,6 +10,7 @@ keys are created by MySQL when the data is loaded (Phase 7), which looks them up
 the fact table's foreign keys.
 """
 import argparse
+import json
 import logging
 from dataclasses import dataclass, field
 from datetime import date
@@ -46,11 +47,12 @@ class TransformResult:
     rows_out: int
     duplicates_dropped: int
     out_dir: Path
+    dropped_row_ids: list = field(default_factory=list)
     table_rows: dict = field(default_factory=dict)
 
 
-def clean_sales(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
-    """Trim text, set types, derive unit_price, drop duplicate lines. Returns (clean, n_dropped)."""
+def clean_sales(raw: pd.DataFrame) -> tuple[pd.DataFrame, list[int]]:
+    """Trim text, set types, derive unit_price, drop duplicate lines. Returns (clean, dropped_row_ids)."""
     df = raw.drop(columns=[c for c in DROPPED_COLUMNS if c in raw.columns]).rename(columns=RENAME)
 
     # Text: trim spaces; an empty value becomes a real null so validate.py can catch it.
@@ -74,7 +76,7 @@ def clean_sales(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     if is_dup.any():
         log.warning("dropping %d duplicate line(s) (identical except Row ID): row_id %s",
                     is_dup.sum(), df.loc[is_dup, "row_id"].tolist())
-    return df[~is_dup].reset_index(drop=True), int(is_dup.sum())
+    return df[~is_dup].reset_index(drop=True), df.loc[is_dup, "row_id"].astype(int).tolist()
 
 
 def build_dim_date(year: int, holidays: list[dict], nationwide_only: bool = True) -> pd.DataFrame:
@@ -138,7 +140,7 @@ def transform(run_date, staging_dir: Path = STAGING_DIR, holidays: list[dict] | 
         raise FileNotFoundError(f"{src} not found - run extract_csv first (a SKIPPED day has nothing to transform)")
 
     raw = pd.read_csv(src, encoding="utf-8", dtype=str, keep_default_na=False)
-    clean, dropped = clean_sales(raw)
+    clean, dropped_ids = clean_sales(raw)
 
     if holidays is None:
         holidays = get_holidays(run_date.year, staging_dir=staging_dir)
@@ -152,10 +154,15 @@ def transform(run_date, staging_dir: Path = STAGING_DIR, holidays: list[dict] | 
             table = table.assign(order_date=table["order_date"].dt.strftime("%Y-%m-%d"))
         table.to_csv(out_dir / f"{name}.csv", index=False, encoding="utf-8")
 
-    result = TransformResult(run_date, len(raw), len(clean), dropped, out_dir,
-                             {name: len(t) for name, t in tables.items()})
+    result = TransformResult(run_date, len(raw), len(clean), len(dropped_ids), out_dir,
+                             dropped_row_ids=dropped_ids,
+                             table_rows={name: len(t) for name, t in tables.items()})
+    # manifest.json: the numbers validate.py needs to reconcile row counts (files, not XCom)
+    manifest = {"run_date": str(run_date), "rows_in": result.rows_in, "rows_out": result.rows_out,
+                "duplicates_dropped": result.duplicates_dropped, "dropped_row_ids": dropped_ids}
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     log.info("transform done: %d rows in, %d out, %d duplicates dropped; tables: %s",
-             result.rows_in, result.rows_out, dropped, result.table_rows)
+             result.rows_in, result.rows_out, result.duplicates_dropped, result.table_rows)
     return result, tables
 
 
