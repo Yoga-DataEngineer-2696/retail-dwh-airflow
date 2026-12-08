@@ -1,6 +1,6 @@
 # Project Plan - Retail Sales Data Warehouse with Airflow-Orchestrated ETL
 
-Current phase: **Phase 2**
+Current phase: **Phase 6**
 
 Copy the prompt under each phase into Claude Code. Finish, test, commit, then move on.
 
@@ -31,31 +31,33 @@ Prompt:
 Prompt:
 > Do Phase 1. Create the folder structure from CLAUDE.md, .gitignore (.env, .venv, data, logs), .env.example, requirements.txt, and make the first commit.
 
-## Phase 2 - MySQL + tables
-- [ ] Update leftovers: `.env.example` (MYSQL_* settings), `requirements.txt` (MySQL driver instead of the Postgres one), CLAUDE.md
-- [ ] Confirm the Windows MySQL server is reachable from WSL (host, port, user); no new server installed
-- [ ] Create database `retail_dwh` and a project user (password only in `.env`)
-- [ ] Create tables (dim_*, fact_sales, stg_*, audit_pipeline_runs) with PKs, FKs, indexes
+## Phase 2 - MySQL + tables (DONE)
+- [x] Update leftovers: `.env.example` (MYSQL_* settings), `requirements.txt` (MySQL driver instead of the Postgres one), CLAUDE.md
+- [x] Confirm the Windows MySQL server is reachable from WSL (host, port, user); no new server installed
+- [x] Create database `retail_dwh` and a project user (password only in `.env`)
+- [x] Create tables (dim_*, fact_sales, stg_*, audit_pipeline_runs) with PKs, FKs, indexes
 
 Prompt:
 > Do Phase 2. My MySQL server runs on Windows; do not install a database server. Show how to reach it from WSL, write sql/01_create_database.sql and sql/02_create_tables.sql for the design in CLAUDE.md (database retail_dwh, stg_ and audit_ prefixes), and show how to verify the tables.
 
-## Phase 3 - Simulate daily files
-- [ ] Script that splits the raw CSV into daily files in `data/incoming/`
+## Phase 3 - Simulate daily files (DONE)
+- [x] Script that splits the raw CSV into daily files in `data/incoming/`
 
 Prompt:
 > Do Phase 3. Write a small script that splits the raw CSV by order date into data/incoming/sales_YYYY-MM-DD.csv. Run it and show how many files were created.
 
-## Phase 4 - Extract (CSV + API)
-- [ ] extract_csv.py reads one day's file
-- [ ] extract_api.py with timeout, status checks, retries, invalid-JSON handling, logging
+## Phase 4 - Extract (CSV + API) (DONE)
+Notes: Nager.Date returns 16 US holidays per year for 2014-2017 (10 nationwide). A day with no file = SKIPPED. API down after retries = fail, unless the year is cached in data/staging/holidays_YYYY.json.
+- [x] extract_csv.py reads one day's file
+- [x] extract_api.py with timeout, status checks, retries, invalid-JSON handling, logging
 
 Prompt:
 > Do Phase 4. Write extract_csv.py and extract_api.py. Run both and show row counts and logs. Then simulate an API failure (wrong URL) and show how it is handled.
 
-## Phase 5 - Transform
-- [ ] Clean types, text, nulls, duplicates
-- [ ] Build dim_date (with holiday info), dim_product, dim_customer, dim_region and fact_sales with surrogate keys
+## Phase 5 - Transform (DONE)
+Notes: output per day in `data/staging/transformed_YYYY-MM-DD/` (dim_date for the whole year, dim_product, dim_customer, dim_region, fact_sales, clean_sales). Only the 10 nationwide holidays count as `is_holiday`. The duplicate pair (rows 3406/3407) keeps 3406.
+- [x] Clean types, text, nulls, duplicates
+- [x] Build dim_date (with holiday info), dim_product, dim_customer, dim_region and fact_sales (business keys; MySQL assigns the surrogate keys at load)
 
 Prompt:
 > Do Phase 5. Write transform.py to clean the data and build the 4 dimensions and fact_sales. Show first 5 rows and row counts of each.
@@ -64,10 +66,10 @@ Prompt:
 - [ ] validate.py: nulls, duplicates, referential integrity, value checks, row reconciliation
 
 Prompt:
-> Do Phase 6. Write validate.py with the checks in CLAUDE.md. Test it by deliberately breaking a copy of the data (null key, orphan product_key) and show it catches both.
+> Do Phase 6. Write validate.py with the checks in CLAUDE.md. Test it by deliberately breaking a copy of the data (null key, orphan product) and show it catches both.
 
 ## Phase 7 - Load (idempotent) + audit
-- [ ] load.py: dimensions first, then fact (MySQL upserts with `INSERT ... ON DUPLICATE KEY UPDATE`)
+- [ ] load.py: dimensions first, then fact; load clean_sales into stg_sales_clean and fill the fact's surrogate keys by joining to the dimensions (MySQL upserts with `INSERT ... ON DUPLICATE KEY UPDATE`)
 - [ ] Write results to `audit_pipeline_runs`
 - [ ] Re-running the same day keeps row counts unchanged
 
