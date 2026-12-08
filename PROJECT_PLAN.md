@@ -32,7 +32,7 @@ Prompt:
 > Do Phase 1. Create the folder structure from CLAUDE.md, .gitignore (.env, .venv, data, logs), .env.example, requirements.txt, and make the first commit.
 
 ## Phase 2 - MySQL + tables
-- [x] Update leftovers: `.env.example` (MYSQL_* settings), `requirements.txt` (MySQL driver instead of the Postgres one), CLAUDE.md
+- [ ] Update leftovers: `.env.example` (MYSQL_* settings), `requirements.txt` (MySQL driver instead of the Postgres one), CLAUDE.md
 - [ ] Confirm the Windows MySQL server is reachable from WSL (host, port, user); no new server installed
 - [ ] Create database `retail_dwh` and a project user (password only in `.env`)
 - [ ] Create tables (dim_*, fact_sales, stg_*, audit_pipeline_runs) with PKs, FKs, indexes
