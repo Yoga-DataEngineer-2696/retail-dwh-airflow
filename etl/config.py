@@ -7,6 +7,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+INCOMING_DIR = PROJECT_ROOT / "data" / "incoming"
+STAGING_DIR = PROJECT_ROOT / "data" / "staging"
+LOG_DIR = PROJECT_ROOT / "logs"
 load_dotenv(PROJECT_ROOT / ".env")
 
 
