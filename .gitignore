@@ -16,3 +16,4 @@ __pycache__/
 
 # airflow local state
 airflow/
+.venv-airflow/
