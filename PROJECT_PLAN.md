@@ -1,6 +1,6 @@
 # Project Plan - Retail Sales Data Warehouse with Airflow-Orchestrated ETL
 
-Current phase: **Phase 6**
+Current phase: **Phase 10**
 
 Copy the prompt under each phase into Claude Code. Finish, test, commit, then move on.
 
@@ -62,32 +62,36 @@ Notes: output per day in `data/staging/transformed_YYYY-MM-DD/` (dim_date for th
 Prompt:
 > Do Phase 5. Write transform.py to clean the data and build the 4 dimensions and fact_sales. Show first 5 rows and row counts of each.
 
-## Phase 6 - Validation
-- [ ] validate.py: nulls, duplicates, referential integrity, value checks, row reconciliation
+## Phase 6 - Validation (DONE)
+Notes: all 5 checks run and report together; any failure raises ValidationError before loading. transform writes manifest.json for the row reconciliation. Demo of broken data: `python tests/demo_break_data.py --date YYYY-MM-DD`.
+- [x] validate.py: nulls, duplicates, referential integrity, value checks, row reconciliation
 
 Prompt:
 > Do Phase 6. Write validate.py with the checks in CLAUDE.md. Test it by deliberately breaking a copy of the data (null key, orphan product) and show it catches both.
 
-## Phase 7 - Load (idempotent) + audit
-- [ ] load.py: dimensions first, then fact; load clean_sales into stg_sales_clean and fill the fact's surrogate keys by joining to the dimensions (MySQL upserts with `INSERT ... ON DUPLICATE KEY UPDATE`)
-- [ ] Write results to `audit_pipeline_runs`
-- [ ] Re-running the same day keeps row counts unchanged
+## Phase 7 - Load (idempotent) + audit (DONE)
+Notes: each load step is one transaction. Fact upsert on row_id; stg_sales_clean replaced per day (the only DELETE). A stale row in the database for a loaded day makes load_fact fail and roll back. Loading all 1,237 days gave 9,993 fact rows, sales 2,296,919.4883 (matches the CSV minus the dropped duplicate). Surrogate keys may have gaps after upserts on MySQL 8 (harmless).
+- [x] load.py: dimensions first (MySQL upserts with `INSERT ... ON DUPLICATE KEY UPDATE`), then fact (surrogate keys read back from the dimensions; upsert on row_id); copy of the day into stg_sales_clean
+- [x] Write results to `audit_pipeline_runs`
+- [x] Re-running the same day keeps row counts unchanged
 
 Prompt:
 > Do Phase 7. Write load.py using SQLAlchemy and my .env settings (MySQL), with idempotent loads and audit logging. Run the same day twice and prove the row counts do not change.
 
-## Phase 8 - Run by hand + tests
-- [ ] `etl/run_once.py --date YYYY-MM-DD` runs the whole flow
-- [ ] pytest tests for transform, validation, and API error handling (mocked responses)
+## Phase 8 - Run by hand + tests (DONE)
+Notes: 59 pytest tests (no database or internet needed). Run them with plain `pytest` (pytest.ini already adds -q). `python -m etl.run_once --date YYYY-MM-DD` prints the audit rows; exit code 1 on failure.
+- [x] `etl/run_once.py --date YYYY-MM-DD` runs the whole flow (steps with audit rows live in `etl/pipeline.py`; the DAG will reuse them)
+- [x] pytest tests for transform, validation, and API error handling (mocked responses)
 
 Prompt:
 > Do Phase 8. Add run_once.py and pytest tests, including mocked API failures. Run the tests and show the result.
 
-## Phase 9 - Airflow DAG
-- [ ] Install Airflow locally (WSL or Docker)
-- [ ] DAG `retail_dwh_daily` with parallel extracts, dependencies, retries, schedule
-- [ ] Trigger a run and see it succeed in the UI
-- [ ] Backfill several past days
+## Phase 9 - Airflow DAG (DONE)
+Setup used: Airflow 3.4.0 in its own venv `.venv-airflow` (installed with the official constraints file), `airflow standalone` (SQLite), `source scripts/airflow_env.sh` before every Airflow command. DAG is paused when created; catchup=False; backfill with `--max-active-runs 1` (verified: 5 backfill days ran one after another, ~13 s each). Un-pausing creates one scheduled run for the latest day (no file -> skipped tasks, still success). Screenshot of the DAG runs list: docs/airflow_dag_runs.png.
+- [x] Install Airflow locally (WSL or Docker)
+- [x] DAG `retail_dwh_daily` with parallel extracts, dependencies, retries, schedule
+- [x] Trigger a run and see it succeed in the UI
+- [x] Backfill several past days
 
 Prompt:
 > Do Phase 9. Give me current, working steps to install and run Airflow locally in WSL (or Docker), then write the DAG from CLAUDE.md that calls my etl/ functions. Tell me how to trigger it, backfill past days, and check logs in the UI.
