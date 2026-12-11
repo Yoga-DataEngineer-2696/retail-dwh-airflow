@@ -1,6 +1,6 @@
 # Project Plan - Retail Sales Data Warehouse with Airflow-Orchestrated ETL
 
-Current phase: **Phase 10**
+Current phase: **Phase 11** (Phase 10 screenshots still to confirm)
 
 Copy the prompt under each phase into Claude Code. Finish, test, commit, then move on.
 
@@ -97,14 +97,16 @@ Prompt:
 > Do Phase 9. Give me current, working steps to install and run Airflow locally in WSL (or Docker), then write the DAG from CLAUDE.md that calls my etl/ functions. Tell me how to trigger it, backfill past days, and check logs in the UI.
 
 ## Phase 10 - Failure + recovery demo
-- [ ] Break the API on purpose; confirm retries and clean failure
-- [ ] Fix it; next run recovers without manual cleanup
+Notes: guide in docs/failure_recovery_demo.md. Verified with your audit rows for 2017-12-30: 3 FAILED extract_api attempts, then SUCCESS and all later steps; nothing loaded in between. Retry waits are 1-2, 2-4, 4-8 minutes (random jitter). A cached holiday year hides an outage by design.
+- [x] Break the API on purpose; confirm retries and clean failure
+- [x] Fix it; next run recovers without manual cleanup
 - [ ] Screenshots of the DAG graph, a retried task and logs saved in `docs/`
 
 Prompt:
 > Do Phase 10. Help me test failure handling end to end: simulate an API outage, show retries and logs, then recovery. Tell me which screenshots to take.
 
 ## Phase 11 - Analysis SQL
+Steps: load every day first with `python -m etl.backfill` (about 30-40 min, resumable with --start), then run sql/03_analysis_queries.sql. Checkpoint after the full load: 9,993 fact rows, total sales 2,296,919.4883, yearly sales 2014 483,966.13 / 2015 470,532.51 / 2016 609,205.60 / 2017 733,215.26.
 - [ ] 6-8 queries (MySQL syntax): monthly trend, top 10 products, region performance, category split, holiday vs non-holiday sales
 
 Prompt:

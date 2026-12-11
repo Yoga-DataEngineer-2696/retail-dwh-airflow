@@ -1,5 +1,6 @@
 """Settings and the database connection. Reads .env (never commit it)."""
 import os
+from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,8 +21,13 @@ def _need(name: str) -> str:
     return value
 
 
+@lru_cache(maxsize=1)
 def get_engine():
-    """SQLAlchemy engine for the MySQL warehouse (database retail_dwh)."""
+    """SQLAlchemy engine for the MySQL warehouse (database retail_dwh).
+
+    Built once per process and reused. Every engine keeps its own pool of open connections, so
+    creating a new one for each query leaks connections until MySQL says "Too many connections".
+    """
     url = URL.create(
         "mysql+pymysql",
         username=_need("MYSQL_USER"),
