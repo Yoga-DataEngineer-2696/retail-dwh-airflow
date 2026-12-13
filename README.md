@@ -167,7 +167,7 @@ After loading, `post_load_checks` compares MySQL with the files (row count, sale
 Requirements: Python 3.11+, MySQL 8, Airflow 3.4 (Linux or WSL), Power BI Desktop (Windows).
 
 ```bash
-git clone <this repo> && cd retail-dwh-airflow
+git clone https://github.com/Yoga-DataEngineer-2696/retail-dwh-airflow.git && cd retail-dwh-airflow
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env            # fill in the MySQL settings; never commit .env

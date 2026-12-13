@@ -1,6 +1,6 @@
 # Project Plan - Retail Sales Data Warehouse with Airflow-Orchestrated ETL
 
-Current phase: **Phase 13**
+Current phase: **Done - all phases complete**
 
 Copy the prompt under each phase into Claude Code. Finish, test, commit, then move on.
 
@@ -119,14 +119,14 @@ Notes: guide in powerbi/dashboard_guide.md. Still to do by hand: save the final 
 - [x] Import the 5 warehouse tables; confirm the star-shaped relationships
 - [x] Measures: Total Sales, Total Profit, Total Orders, Sales YoY %
 - [x] Visuals: sales trend, top products, regional performance, KPI cards, slicers (year, category)
-- [ ] Screenshot saved to `docs/`
+- [x] Screenshot saved to `docs/`
 
 Prompt:
 > Do Phase 12 as a guide. Give me step-by-step instructions to connect Power BI Desktop (Windows) to my MySQL database retail_dwh, the DAX measures, and a dashboard layout with 4-6 visuals.
 
 ## Phase 13 - README + publish
 - [x] README: problem, architecture diagram (Mermaid), star schema ER diagram, how to run, DAG screenshot, validation checks, error handling, dashboard screenshots
-- [ ] Push to GitHub; add the link and resume entry (see RESUME_ENTRY.md)
+- [x] Push to GitHub; add the link and resume entry (see RESUME_ENTRY.md)
 
 Prompt:
 > Do Phase 13. Write README.md with a Mermaid architecture diagram, the star schema, how to run, the DAG explanation, validation checks and error-handling design.
