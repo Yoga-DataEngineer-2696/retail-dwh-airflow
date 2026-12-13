@@ -29,12 +29,15 @@ Do not install the ODBC driver instead: this connector does not use it.
 1. Make sure the MySQL service is running on Windows.
 2. Power BI Desktop -> Home -> **Get data** -> **MySQL database** -> Connect.
 3. Server: `localhost` (or `localhost:3306`). Database: `retail_dwh`. Mode: **Import**.
-4. Credentials -> **Database** tab: user `retail_etl`, the password from your `.env`. If asked about an
+4. Credentials -> the **Database** tab (not Windows): the same MySQL user and password the pipeline uses (see `.env`). If asked about an
    unencrypted connection, accept (it is your own machine).
 5. In the Navigator tick exactly these 5 tables: `dim_customer`, `dim_date`, `dim_product`, `dim_region`,
    `fact_sales`. Do NOT load `stg_sales_clean` or `audit_pipeline_runs`. Click **Load**.
 
 ## 3. Check the model (Model view, left icon)
+First rename the tables: Power BI names them `retail_dwh dim_date` etc. Right-click each table in the Data pane ->
+Rename and remove the `retail_dwh ` prefix, so the names are `dim_customer`, `dim_date`, `dim_product`,
+`dim_region`, `fact_sales` (the DAX below uses those names).
 You should see a star: `fact_sales` in the middle, 4 dimensions around it. Four relationships, each
 **many (fact_sales) to one (dimension)**, single direction:
 
@@ -56,8 +59,10 @@ Then, in **Table view**:
 ## 4. Two calculated columns in dim_date (Table view -> New column)
 ```DAX
 year_month = FORMAT(dim_date[full_date], "yyyy-MM")
-day_type = IF(dim_date[is_holiday] = 1, "Holiday", "Non-holiday")
+day_type = IF(dim_date[is_holiday], "Holiday", "Non-holiday")
 ```
+
+Note: Power BI shows the MySQL `is_holiday` column as True/False, so `day_type` tests it directly (no `= 1`).
 
 ## 5. Measures (select fact_sales -> New measure; one at a time)
 ```DAX

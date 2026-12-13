@@ -1,6 +1,6 @@
 # Project Plan - Retail Sales Data Warehouse with Airflow-Orchestrated ETL
 
-Current phase: **Phase 12**
+Current phase: **Phase 13**
 
 Copy the prompt under each phase into Claude Code. Finish, test, commit, then move on.
 
@@ -114,17 +114,18 @@ Prompt:
 > Do Phase 11. Write sql/03_analysis_queries.sql in MySQL syntax, run the queries, and explain each result in one line.
 
 ## Phase 12 - Power BI dashboard (I build it, Claude guides)
-- [ ] Connect Power BI Desktop to MySQL (the server is on the same Windows machine; install the MySQL connector Power BI asks for)
-- [ ] Import the 5 warehouse tables; confirm the star-shaped relationships
-- [ ] Measures: Total Sales, Total Profit, Total Orders, Sales YoY %
-- [ ] Visuals: sales trend, top products, regional performance, KPI cards, slicers (year, category)
+Notes: guide in powerbi/dashboard_guide.md. Still to do by hand: save the final unfiltered screenshot as docs/powerbi_dashboard.png and tick the last box.
+- [x] Connect Power BI Desktop to MySQL (the server is on the same Windows machine; install the MySQL connector Power BI asks for)
+- [x] Import the 5 warehouse tables; confirm the star-shaped relationships
+- [x] Measures: Total Sales, Total Profit, Total Orders, Sales YoY %
+- [x] Visuals: sales trend, top products, regional performance, KPI cards, slicers (year, category)
 - [ ] Screenshot saved to `docs/`
 
 Prompt:
 > Do Phase 12 as a guide. Give me step-by-step instructions to connect Power BI Desktop (Windows) to my MySQL database retail_dwh, the DAX measures, and a dashboard layout with 4-6 visuals.
 
 ## Phase 13 - README + publish
-- [ ] README: problem, architecture diagram (Mermaid), star schema ER diagram, how to run, DAG screenshot, validation checks, error handling, dashboard screenshots
+- [x] README: problem, architecture diagram (Mermaid), star schema ER diagram, how to run, DAG screenshot, validation checks, error handling, dashboard screenshots
 - [ ] Push to GitHub; add the link and resume entry (see RESUME_ENTRY.md)
 
 Prompt:
